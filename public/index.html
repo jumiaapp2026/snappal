@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STK Push Bot (5s Interval)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
+    .card { background: #1e293b; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 0.35rem; color: #94a3b8; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 0.65rem; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; margin-bottom: 0.9rem; font-size: 0.95rem; }
+    textarea { min-height: 140px; font-family: monospace; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    button { padding: 0.7rem 1.1rem; border-radius: 6px; border: 0; font-weight: 600; cursor: pointer; margin-right: 0.5rem; }
+    .start { background: #16a34a; color: #fff; }
+    .stop { background: #dc2626; color: #fff; }
+    pre { background: #090d16; padding: 0.85rem; border-radius: 6px; overflow-x: auto; font-size: 0.82rem; max-height: 280px; }
+  </style>
+</head>
+<body>
+  <h2>STK Push Batch Bot</h2>
+  <p style="color:#94a3b8;">Sends requests <strong>5 seconds apart</strong>. Watch <strong>Render Logs</strong> for live execution output.</p>
+
+  <div class="card">
+    <label for="phones">Phone Numbers (one per line, or comma/space separated — 07..., 2547..., 01..., 2541...)</label>
+    <textarea id="phones" placeholder="0712345678&#10;254722000000&#10;0110000000"></textarea>
+
+    <div class="row">
+      <div>
+        <label for="amount">Amount (KES)</label>
+        <input id="amount" type="number" min="1" value="10" />
+      </div>
+      <div>
+        <label for="prefix">Reference Prefix</label>
+        <input id="prefix" type="text" value="STK" />
+      </div>
+    </div>
+
+    <label for="description">Description</label>
+    <input id="description" type="text" value="Batch Payment" />
+
+    <button class="start" id="startBtn" type="button">Start 5s Batch</button>
+    <button class="stop" id="stopBtn" type="button">Stop Batch</button>
+  </div>
+
+  <div class="card">
+    <strong>Batch Summary & Responses</strong>
+    <pre id="output">Idle. Enter numbers and click "Start 5s Batch".</pre>
+  </div>
+
+  <script>
+    const output = document.getElementById('output');
+    let pollTimer = null;
+
+    async function refreshStatus() {
+      const res = await fetch('/api/bot/status');
+      const data = await res.json();
+      output.textContent = JSON.stringify(data, null, 2);
+      if (data.status !== 'running' && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', async () => {
+      const payload = {
+        phones: document.getElementById('phones').value,
+        amount: Number(document.getElementById('amount').value),
+        referencePrefix: document.getElementById('prefix').value,
+        description: document.getElementById('description').value,
+      };
+      const res = await fetch('/api/bot/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      output.textContent = JSON.stringify(data, null, 2);
+      if (res.ok && !pollTimer) {
+        pollTimer = setInterval(refreshStatus, 2500);
+      }
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/bot/stop', { method: 'POST' });
+      const data = await res.json();
+      output.textContent = JSON.stringify(data, null, 2);
+      refreshStatus();
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>
