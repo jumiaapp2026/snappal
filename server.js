@@ -6,7 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SNAP_API_BASE = 'https://api.snapearn.co.ke/api';
 const SNAP_API_KEY = process.env.SNAPEARN_API_KEY;
-const DELAY_MS = 5000;
+const DELAY_MS = 3000;
 
 app.use(cors());
 app.use(express.json());
