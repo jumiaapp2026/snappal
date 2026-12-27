@@ -6,7 +6,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SNAP_API_BASE = 'https://api.snapearn.co.ke/api';
 const SNAP_API_KEY = process.env.SNAPEARN_API_KEY;
-const BOT_ADMIN_TOKEN = process.env.BOT_ADMIN_TOKEN;
 
 const DELAY_MS = Number(process.env.DELAY_MS || 2500);
 const REQUEST_TIMEOUT_MS = Number(process.env.REQUEST_TIMEOUT_MS || 15000);
@@ -24,17 +23,6 @@ let jobLock = false;
 
 function log(msg) {
   console.log(`[${new Date().toISOString()}] ${msg}`);
-}
-
-function requireAdmin(req, res, next) {
-  if (!BOT_ADMIN_TOKEN) {
-    return res.status(503).json({ error: 'BOT_ADMIN_TOKEN is not configured' });
-  }
-  const auth = req.headers.authorization || '';
-  if (auth !== `Bearer ${BOT_ADMIN_TOKEN}`) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-  return next();
 }
 
 function normalizePhone(raw) {
@@ -225,7 +213,7 @@ app.get('/health', (_req, res) => {
   res.status(200).json({ ok: true });
 });
 
-app.post('/api/bot/start', requireAdmin, (req, res) => {
+app.post('/api/bot/start', (req, res) => {
   if (!SNAP_API_KEY) {
     return res.status(500).json({ error: 'SNAPEARN_API_KEY is not set in environment variables' });
   }
@@ -278,7 +266,7 @@ app.post('/api/bot/start', requireAdmin, (req, res) => {
   });
 });
 
-app.post('/api/bot/stop', requireAdmin, (_req, res) => {
+app.post('/api/bot/stop', (_req, res) => {
   if (!activeJob || activeJob.status !== 'running') {
     return res.status(400).json({ error: 'No running batch to stop' });
   }
@@ -287,7 +275,7 @@ app.post('/api/bot/stop', requireAdmin, (_req, res) => {
   return res.json({ ok: true, message: 'Stop signal sent' });
 });
 
-app.get('/api/bot/status', requireAdmin, (_req, res) => {
+app.get('/api/bot/status', (_req, res) => {
   if (!activeJob) return res.json({ status: 'idle', results: [] });
   return res.json({
     id: activeJob.id,
@@ -303,7 +291,7 @@ app.get('/api/bot/status', requireAdmin, (_req, res) => {
   });
 });
 
-app.get('/api/transaction/:id', requireAdmin, async (req, res) => {
+app.get('/api/transaction/:id', async (req, res) => {
   try {
     if (!SNAP_API_KEY) {
       return res.status(500).json({ error: 'SNAPEARN_API_KEY is not set' });
