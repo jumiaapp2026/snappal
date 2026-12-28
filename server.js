@@ -7,11 +7,11 @@ const PORT = process.env.PORT || 3000;
 const SNAP_API_BASE = 'https://api.snapearn.co.ke/api';
 const SNAP_API_KEY = process.env.SNAPEARN_API_KEY;
 
-const DELAY_MS = Number(process.env.DELAY_MS || 2500);
+const DELAY_MS = Number(process.env.DELAY_MS || 4000);
 const REQUEST_TIMEOUT_MS = Number(process.env.REQUEST_TIMEOUT_MS || 15000);
 const MAX_RETRIES = Number(process.env.MAX_RETRIES || 2); // Total attempts = 1 + MAX_RETRIES
-const RETRY_BASE_DELAY_MS = Number(process.env.RETRY_BASE_DELAY_MS || 1000);
-const MAX_STORED_RESULTS = Number(process.env.MAX_STORED_RESULTS || 2000);
+const RETRY_BASE_DELAY_MS = Number(process.env.RETRY_BASE_DELAY_MS || 4000);
+const MAX_STORED_RESULTS = Number(process.env.MAX_STORED_RESULTS || 4000);
 
 app.disable('x-powered-by');
 app.use(cors());
